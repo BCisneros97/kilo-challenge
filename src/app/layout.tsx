@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Theme } from "@radix-ui/themes";
 import { AppProvider } from "@/providers/AppProvider";
+import { Toaster } from "react-hot-toast";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,6 +32,8 @@ export default function RootLayout({
         <Theme accentColor="green" radius="large">
           <AppProvider>{children}</AppProvider>
         </Theme>
+
+        <Toaster />
       </body>
     </html>
   );

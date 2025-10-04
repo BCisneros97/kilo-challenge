@@ -5,6 +5,7 @@ import { Pagination } from "@/models/Pagination";
 export async function getAwards(params: {
   zone?: number;
   page?: number;
+  date?: string;
   limit: number;
 }): Promise<{ data: Award[]; pagination: Pagination }> {
   const { data } = await client.get("/awards", { params });

@@ -1,41 +1,48 @@
 "use client";
 
-import AwardDetail from "@/components/awards/AwardDetail";
 import { getAwards } from "@/lib/api/awards";
 import { Award } from "@/models/Award";
 import { useAppContext } from "@/providers/AppProvider";
-import { Button, Flex, Text } from "@radix-ui/themes";
 import { useEffect, useState } from "react";
+import AwardDetail from "@/components/awards/AwardDetail";
+import { Button, Flex, Text } from "@radix-ui/themes";
 
 export default function AwardList() {
-  const { selectedZone, isFetchingAwards, setIsFetchingAwards } =
-    useAppContext();
+  const {
+    selectedZone,
+    startDate,
+    endDate,
+    isFetchingAwards,
+    setIsFetchingAwards,
+  } = useAppContext();
   const [awards, setAwards] = useState<Award[]>([]);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(-1);
   const [totalPages, setTotalPages] = useState(0);
 
   useEffect(() => {
     if (!selectedZone) {
+      setPage(-1);
       setAwards([]);
       return;
     }
-
     setPage(0);
-  }, [selectedZone]);
+  }, [selectedZone, startDate, endDate]);
 
   useEffect(() => {
     if (!selectedZone) {
       return;
     }
     fetchAwards();
-  }, [page]);
+  }, [page, selectedZone, startDate, endDate]);
 
   async function fetchAwards() {
     try {
+      setIsFetchingAwards(true);
       const response = await getAwards({
         zone: selectedZone,
         limit: 5,
         page,
+        date: startDate,
       });
       setAwards(response.data);
       setTotalPages(response.pagination.total_pages);
@@ -50,14 +57,14 @@ export default function AwardList() {
     if (page >= totalPages - 1) {
       return;
     }
-    setPage((p) => p + 1);
+    setPage((prev) => prev + 1);
   }
 
   function handlePreviousPage() {
     if (page <= 0) {
       return;
     }
-    setPage((p) => p - 1);
+    setPage((prev) => prev - 1);
   }
 
   if (!selectedZone) {
@@ -73,8 +80,8 @@ export default function AwardList() {
   }
 
   return (
-    <>
-      <Flex direction="column" gap="6">
+    <div className="flex items-center flex-col p-3 mx-auto space-y-3">
+      <Flex direction="column" gap="4">
         {awards.map((item) => (
           <AwardDetail key={item.award_id} award={item} />
         ))}
@@ -90,6 +97,6 @@ export default function AwardList() {
           Next
         </Button>
       </Flex>
-    </>
+    </div>
   );
 }
